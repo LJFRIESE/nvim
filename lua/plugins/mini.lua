@@ -8,7 +8,9 @@ vim.pack.add({
 require('mini.misc').setup()
 require('mini.misc').setup_auto_root()
 
-require('mini.sessions').setup({ autoread = true, autowrite = true })
+-- Session read/write is handled per git repo in config.sessions; mini.sessions'
+-- own autoread would always pick the globally latest session instead.
+require('mini.sessions').setup({ autoread = false, autowrite = true })
 
 require('mini.surround').setup({
     highlight_duration = 500,
