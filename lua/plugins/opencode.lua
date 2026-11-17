@@ -27,6 +27,16 @@ vim.g.opencode_opts = {
     },
 }
 
+-- Must come after vim.g.opencode_opts: config.lua reads that global once when
+-- it first loads. The Ask box is prefilled with `@this: `, which pops the
+-- plugin's context completion menu. Snacks' default <CR> runs `cmp_accept`
+-- first and returns early while that menu is open, so Enter accepts a
+-- completion instead of submitting. Make Enter submit; use <Tab> to pick one.
+-- Edit the module directly: vim.g cannot hold a key spec's numeric entries.
+require('opencode.config').opts.ask.snacks.win.keys.i_cr = {
+    '<cr>', 'confirm', mode = { 'i', 'n' }, expr = true, desc = 'submit',
+}
+
 -- Toggle the OpenCode TUI. `<C-.>` isn't sent by every terminal, so there is
 -- also a leader mapping; leader is deliberately absent from terminal mode to
 -- avoid input delay while typing in the TUI.
