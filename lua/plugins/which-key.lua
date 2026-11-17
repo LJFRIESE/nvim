@@ -18,6 +18,7 @@ wk.setup({
 
 wk.add({
     { 'g', desc = '[G]o ...' },
+    { '<leader>a', group = '[A]I / OpenCode' },
     { 'gc', group = '[C]omment' },
     { '<leader>d', desc = '[D]ebug ...' },
     { '<leader>c', group = '[C]ompile ...' },
