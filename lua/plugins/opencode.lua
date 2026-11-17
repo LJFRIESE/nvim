@@ -5,7 +5,10 @@ vim.pack.add({
     -- Stay on `main`: it targets OpenCode v2. Tagged releases are for v1.
 })
 
-local opencode_cmd = 'opencode'
+-- A table (not a string) is required: a string is run through `vim.o.shell`,
+-- and here that is zsh invoked with cmd.exe's `/s /c`, which fails with
+-- "can't open input file: /s" and exits 127 before the TUI appears.
+local opencode_cmd = { vim.fn.exepath('opencode.exe') }
 ---@type snacks.terminal.Opts
 local snacks_terminal_opts = {
     win = {
@@ -24,11 +27,15 @@ vim.g.opencode_opts = {
     },
 }
 
--- Toggle the OpenCode TUI without a <leader> prefix: a leader mapping in
--- terminal mode would add input delay when typing in the terminal.
+-- Toggle the OpenCode TUI. `<C-.>` isn't sent by every terminal, so there is
+-- also a leader mapping; leader is deliberately absent from terminal mode to
+-- avoid input delay while typing in the TUI.
 vim.keymap.set({ 'n', 't' }, '<C-.>', function()
     require('snacks.terminal').toggle(opencode_cmd, snacks_terminal_opts)
 end, { desc = 'Toggle OpenCode terminal' })
+vim.keymap.set('n', '<leader>at', function()
+    require('snacks.terminal').toggle(opencode_cmd, snacks_terminal_opts)
+end, { desc = '[T]oggle OpenCode terminal' })
 
 -- Reveal the terminal TUI when the agent starts working on a prompt.
 vim.api.nvim_create_autocmd('User', {
