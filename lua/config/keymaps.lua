@@ -73,6 +73,14 @@ vim.keymap.set('n', 'gcl', 'A--no lint<esc>', { desc = '[l]int disable' })
 vim.keymap.set('n', '<c-w>_', '<c-w>v', { desc = 'Virtical split' })
 vim.keymap.set('n', '<c-w>-', '<c-w>s', { desc = 'Horizontal split' })
 
+-- Use the same <C-w> path while a terminal (e.g. the OpenCode panel) has
+-- focus: leave terminal mode first, then run the normal-mode window command.
+for _, key in ipairs({ 'h', 'j', 'k', 'l', 'w', 'W' }) do
+    vim.keymap.set('t', '<C-w>' .. key, '<C-\\><C-n><C-w>' .. key, { desc = '[W]indow: move ' .. key })
+end
+vim.keymap.set('t', '<C-w>_', '<C-\\><C-n><C-w>v', { desc = 'Virtical split' })
+vim.keymap.set('t', '<C-w>-', '<C-\\><C-n><C-w>s', { desc = 'Horizontal split' })
+
 -- Misc
 vim.keymap.set('n', '<c-u>', 'zz<c-u>', { desc = 'Center on jump' })
 vim.keymap.set('n', '<c-d>', 'zz<c-d>', { desc = 'Center on jump' })
