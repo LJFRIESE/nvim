@@ -86,12 +86,50 @@ require('render-markdown').setup({
 
 require('markview').setup({
   preview = {
-    -- Leave inline rendering to render-markdown; keep markview enabled so
-    -- :Markview splitToggle works and stays in sync with the source buffer.
-    modes = {},
+    -- Splitview only: `modes = {}` is not enough. markview renders inline on
+    -- buffer attach regardless of `modes`, and its on_attach sets
+    -- conceallevel = 3, which hides the leading `#` of headings.
+    -- `splitToggle` renders its scratch buffer with enable = true explicitly,
+    -- so splitview still works with preview disabled here.
+    enable = false,
     icon_provider = 'devicons',
     splitview_winopts = { split = 'right' },
   },
+})
+
+-- The split shows a raw source on the left and the rendered preview on the
+-- right. Save the source's inline render state so closing the split restores
+-- it exactly, even if <leader>vr had already turned rendering off.
+local saved_render = {}
+local group = vim.api.nvim_create_augroup('MarkdownSplitView', { clear = true })
+
+vim.api.nvim_create_autocmd('User', {
+  group = group,
+  pattern = 'MarkviewSplitviewOpen',
+  callback = function(args)
+    local src = args.data.source
+    if not src or not vim.api.nvim_buf_is_valid(src) then
+      return
+    end
+    saved_render[src] = require('render-markdown.state').get(src).enabled
+    require('render-markdown.core.manager').set_buf(src, false)
+  end,
+})
+
+vim.api.nvim_create_autocmd('User', {
+  group = group,
+  pattern = 'MarkviewSplitviewClose',
+  callback = function(args)
+    local src = args.data.source
+    if not src or not vim.api.nvim_buf_is_valid(src) then
+      return
+    end
+    local enabled = saved_render[src]
+    saved_render[src] = nil
+    if enabled ~= nil then
+      require('render-markdown.core.manager').set_buf(src, enabled)
+    end
+  end,
 })
 
 vim.keymap.set('n', '<leader>vm', '<cmd>Markview splitToggle<CR>', { desc = '[M]arkdown split preview' })
