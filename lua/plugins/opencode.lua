@@ -40,6 +40,34 @@ require('opencode.config').opts.ask.snacks.win.keys.i_cr = {
     '<cr>', 'confirm', mode = { 'i', 'n' }, expr = true, desc = 'submit',
 }
 
+-- The plugin builds every request with a hardcoded `curl` argv. Here that
+-- resolves to MSYS2's curl, which rewrites the doubled backslashes in a JSON
+-- body (`\\` -> `\`) when the body is passed inline via jobstart. `@this:`
+-- context contains a Windows path, so the body becomes invalid JSON (`\U`,
+-- `\t`) and the server returns 400 — the prompt never reaches the session.
+-- Swap in the native Windows curl for the plugin's requests only; it preserves
+-- the bytes. Verified: native curl via jobstart returns 200 for the same body.
+local Server = require('opencode.server')
+local orig_curl = Server.curl
+local native_curl = 'C:/Windows/System32/curl.exe'
+function Server:curl(...)
+    local orig_jobstart = vim.fn.jobstart
+    vim.fn.jobstart = function(cmd, opts)
+        if type(cmd) == 'table' and cmd[1] == 'curl' then
+            local native = vim.deepcopy(cmd)
+            native[1] = native_curl
+            return orig_jobstart(native, opts)
+        end
+        return orig_jobstart(cmd, opts)
+    end
+    local ok, result = pcall(orig_curl, self, ...)
+    vim.fn.jobstart = orig_jobstart
+    if not ok then
+        error(result)
+    end
+    return result
+end
+
 -- Toggle the OpenCode TUI. `<C-.>` isn't sent by every terminal, so there is
 -- also a leader mapping; leader is deliberately absent from terminal mode to
 -- avoid input delay while typing in the TUI.
