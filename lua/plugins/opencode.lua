@@ -8,7 +8,10 @@ vim.pack.add({
 -- A table (not a string) is required: a string is run through `vim.o.shell`,
 -- and here that is zsh invoked with cmd.exe's `/s /c`, which fails with
 -- "can't open input file: /s" and exits 127 before the TUI appears.
-local opencode_cmd = { vim.fn.exepath('opencode.exe') }
+-- `--continue` resumes the newest session for the current directory, which is
+-- the exact session opencode.nvim targets via resolve_session(). Without it the
+-- panel can sit on a different session and Ask's prompts never surface there.
+local opencode_cmd = { vim.fn.exepath('opencode.exe'), '--continue' }
 ---@type snacks.terminal.Opts
 local snacks_terminal_opts = {
     win = {
