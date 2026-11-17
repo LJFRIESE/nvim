@@ -5,6 +5,12 @@ vim.pack.add({ { src = "https://github.com/folke/snacks.nvim", } })
 
 require("snacks").setup({
     quickfile = {},
+    input = {
+        enabled = true, -- enhances opencode.nvim's ask()
+    },
+    terminal = {
+        enabled = true, -- shows the OpenCode TUI where replies land
+    },
     picker = {
         enabled = true,
         terminal = true,
@@ -13,7 +19,25 @@ require("snacks").setup({
             notifier = {},
             -- words = {},
             --
-        }
+        },
+        win = {
+            input = {
+                keys = {
+                    ["<a-o>"] = { "opencode_send", mode = { "n", "i" } },
+                },
+            },
+        },
+        actions = {
+            opencode_send = function(picker) ---@param picker snacks.picker
+                local items = vim.tbl_map(function(item) ---@param item snacks.picker.Item
+                    return item.file
+                        and require("opencode").format({ path = item.file, from = item.pos, to = item.end_pos })
+                        or item.text
+                end, picker:selected({ fallback = true }))
+
+                require("opencode").prompt(table.concat(items, ", ") .. " ")
+            end,
+        },
     },
     indent = {
         animate = { duration = { steps = 5, total = 50 } } }

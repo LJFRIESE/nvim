@@ -25,6 +25,7 @@ require("blink.cmp").setup({
             module = "lazydev.integrations.blink", },},
         per_filetype = {
             sql = { "lsp", "dadbod", "snippets" },
+            opencode_ask = { 'lsp', 'buffer' }, -- opencode.nvim's in-process completion
             -- lua = { inherit_defaults = true, 'lazydev' },
         },
     },

@@ -5,11 +5,41 @@ vim.pack.add({
     -- Stay on `main`: it targets OpenCode v2. Tagged releases are for v1.
 })
 
+local opencode_cmd = 'opencode'
+---@type snacks.terminal.Opts
+local snacks_terminal_opts = {
+    win = {
+        position = 'right',
+        enter = false,
+    },
+}
+
 ---@type opencode.Opts
 vim.g.opencode_opts = {
-    -- Defaults: connect to the running daemon, or start `opencode` in a
-    -- right-hand terminal split when none is found.
+    -- Show replies in a right-hand terminal TUI when no daemon is running.
+    server = {
+        start = function()
+            require('snacks.terminal').open(opencode_cmd, snacks_terminal_opts)
+        end,
+    },
 }
+
+-- Toggle the OpenCode TUI without a <leader> prefix: a leader mapping in
+-- terminal mode would add input delay when typing in the terminal.
+vim.keymap.set({ 'n', 't' }, '<C-.>', function()
+    require('snacks.terminal').toggle(opencode_cmd, snacks_terminal_opts)
+end, { desc = 'Toggle OpenCode terminal' })
+
+-- Reveal the terminal TUI when the agent starts working on a prompt.
+vim.api.nvim_create_autocmd('User', {
+    pattern = { 'OpencodeEvent:session.execution.started' },
+    callback = function()
+        local win = require('snacks.terminal').get(opencode_cmd, { create = false })
+        if win then
+            win:show()
+        end
+    end,
+})
 
 -- Ask about the selection/cursor, or pick a built-in prompt.
 vim.keymap.set({ 'n', 'x' }, '<leader>aa', function()
