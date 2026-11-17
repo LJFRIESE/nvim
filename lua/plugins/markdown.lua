@@ -1,5 +1,5 @@
 vim.pack.add({
-  { src = 'https://github.com/MeanderingProgrammer/render-markdown.nvim' },
+  { src = 'https://github.com/MeanderingProgrammer/render-markdown.nvim', version = 'v8.14.0' },
   { src = 'https://github.com/OXY2DEV/markview.nvim' },
 })
 
