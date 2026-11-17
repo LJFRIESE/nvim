@@ -28,6 +28,7 @@ wk.add({
     { '<leader>gt', group = '[T]oggle ...' },
     { '<leader>b', group = '[B]uffer' },
     { '<leader>m', group = '[M]arks' },
+    { '<leader>v', group = '[V]iew markdown' },
     { '<leader>r', group = '[R]egex replace' },
     { '<leader>o', group = 'Insert linebreak ...' },
 })
