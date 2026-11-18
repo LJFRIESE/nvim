@@ -73,7 +73,7 @@ vim.lsp.config('*', {
   capabilities = require('blink.cmp').get_lsp_capabilities(),
 })
 --
-vim.lsp.enable('sqls')
+vim.lsp.enable('oracle')
 vim.lsp.enable('luals')
 -- vim.lsp.enable('gopls')
 vim.lsp.enable('marksman')

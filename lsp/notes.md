@@ -13,18 +13,8 @@ local servers = {
   ruff = {
     filetypes = { 'python' },
   },
-  -- SQLS is a little bitch. It will only run with this exact cmd.
-  -- config.yml file must be in the /user/{USER}
-  -- Anything else and it will break.
-  -- SQLS is CASE-SENSITIVE from join snippets. Table names must be matched to
-  -- trigger them.
-  -- Doesn't compile on pi
-  -- sqls = {
-  --   cmd = { 'sqls', '-config', 'config.yml' },
-  --   server_capabilities = {
-  --     documentFormattingProvider = false,
-  --   },
-  -- },
+  -- SQL is served by oracle-lsp. See lsp/oracle.lua.
+  -- (sqls is dead: no binary, no config.yml; left disabled.)
   -- marksman = {
   --   filetypes = { 'quarto' },
   --   root_dir = util.root_pattern('.git', '.marksman.toml', '_quarto.yml'),
