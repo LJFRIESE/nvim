@@ -38,7 +38,6 @@ MapKeys = function(keys)
 end
 
 
-require("plugins.dadbod")
 require("plugins.blink")
 
 require("plugins.git")

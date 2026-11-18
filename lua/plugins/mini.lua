@@ -62,7 +62,6 @@ require('mini.statusline').setup({
             local lsp = MiniStatusline.section_lsp({ trunc_width = 75 })
             local fileinfo = MiniStatusline.section_fileinfo({ trunc_width = 120 })
             local search = MiniStatusline.section_searchcount({ trunc_width = 75 })
-            local db = vim.fn['db_ui#statusline']()
             local diag = vim.diagnostic.status()
             local progress = vim.ui.progress_status()
             local git = vim.b.gitsigns_head
@@ -73,7 +72,7 @@ require('mini.statusline').setup({
             end
             return MiniStatusline.combine_groups({
                 { hl = mode_hl,                 strings = { mode } },
-                { hl = 'MiniStatuslineDevinfo', strings = { git, lsp, db, diag, progress } },
+                { hl = 'MiniStatuslineDevinfo', strings = { git, lsp, diag, progress } },
                 '%<%=', -- truncate point
                 { hl = 'MiniStatuslineFileInfo', strings = { '%t' .. ' | ' .. get_session() } },
                 '%=',   -- End left alignment

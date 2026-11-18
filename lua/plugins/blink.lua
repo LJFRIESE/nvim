@@ -16,15 +16,14 @@ require("blink.cmp").setup({
             path = { opts = { show_hidden_files_by_default = true } },
             ripgrep = { max_items = 3, score_offset = -2, module = 'blink-ripgrep', name = 'ripgrep'
             },
-            dadbod = {
-                name = "Dadbod",
-                module = "vim_dadbod_completion.blink"
+            lazydev = {
+                name = "LazyDev",
+                module = "lazydev.integrations.blink",
             },
-          lazydev = {
-            name = "LazyDev",
-            module = "lazydev.integrations.blink", },},
+        },
         per_filetype = {
-            sql = { "lsp", "dadbod", "snippets" },
+            -- oracle-lsp is the schema-aware SQL source
+            sql = { "lsp", "snippets" },
             opencode_ask = { 'lsp', 'buffer' }, -- opencode.nvim's in-process completion
             -- lua = { inherit_defaults = true, 'lazydev' },
         },
@@ -59,6 +58,11 @@ require("blink.cmp").setup({
         completion = { menu = { auto_show = true } },
     },
     completion = {
+        trigger = {
+            show_on_trigger_character = true,
+            -- Ensure '.' is NOT listed in blocked trigger characters
+            show_on_blocked_trigger_characters = { " ", "\n", "\t" },
+        },
         documentation = {
             auto_show = true,
             window = {
