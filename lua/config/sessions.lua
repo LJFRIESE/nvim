@@ -28,10 +28,12 @@ function M.enter(directory)
     vim.notify('Not inside a git repository; nothing to load.', vim.log.levels.WARN)
     return
   end
+  root = vim.fs.normalize(root)
 
   local name = vim.fs.basename(root)
 
   if vim.fs.basename(vim.v.this_session) == name then
+    if vim.fs.normalize(vim.fn.getcwd()) ~= root then vim.fn.chdir(root) end
     vim.notify('Already in session ' .. name, vim.log.levels.INFO)
     return
   end
@@ -64,7 +66,16 @@ function M.enter(directory)
   end
 
   local ok, err = pcall(MiniSessions.read, name, { force = force })
-  if not ok then vim.notify(err, vim.log.levels.ERROR) end
+  if not ok then
+    vim.notify(err, vim.log.levels.ERROR)
+    return
+  end
+
+  -- Older sessions can carry a stale `cd` written while another repo was cwd.
+  -- A project session must leave the editor in that project.
+  if vim.fs.normalize(vim.fn.getcwd()) ~= root then
+    vim.fn.chdir(root)
+  end
 end
 
 return M
