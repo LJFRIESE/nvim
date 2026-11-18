@@ -53,7 +53,22 @@ local keys = {
     { "<leader>ff", function() Snacks.picker.files() end,                                    desc = "Find Files" },
     { "<leader>fg", function() Snacks.picker.git_files() end,                                desc = "Find Git Files" },
     { "<leader>fr", function() Snacks.picker.recent() end,                                   desc = "Recent" },
-    { "<leader>fp", function() Snacks.picker.projects() end,                                 desc = "[P]rojects" },
+    {
+        "<leader>fp",
+        function()
+            Snacks.picker.projects({
+                -- Snacks' default `load_session` calls mini.sessions.read() with
+                -- no name, which loads the latest session (usually the outgoing
+                -- one) instead of the selected repo. Just chdir and let
+                -- config.sessions' DirChanged handler restore the right one.
+                confirm = function(picker, item)
+                    picker:close()
+                    if item then vim.fn.chdir(item.file) end
+                end,
+            })
+        end,
+        desc = "[P]rojects",
+    },
     -- Grep
     { "<leader>/",  function() Snacks.picker.grep() end,                                     desc = "Grep" },
     { "<leader>sb", function() Snacks.picker.lines() end,                                    desc = "Buffer Lines" },
