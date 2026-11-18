@@ -50,7 +50,7 @@ local keys = {
     -- find
     { "<leader>fb", function() Snacks.picker.buffers() end,                                  desc = "Buffers" },
     { "<leader>fn", function() Snacks.picker.files({ cwd = vim.fn.stdpath("config"), }) end, desc = "Find Config File" },
-    { "<leader>ff", function() Snacks.picker.files() end,                                    desc = "Find Files" },
+    { "<leader>ff", function() Snacks.picker.files({ cwd = vim.fn.expand("~") }) end,         desc = "Find Files (global)" },
     { "<leader>fg", function() Snacks.picker.git_files() end,                                desc = "Find Git Files" },
     { "<leader>fr", function() Snacks.picker.recent() end,                                   desc = "Recent" },
     {
@@ -59,11 +59,13 @@ local keys = {
             Snacks.picker.projects({
                 -- Snacks' default `load_session` calls mini.sessions.read() with
                 -- no name, which loads the latest session instead of the
-                -- selected repo. Just chdir; enter the project's session with
-                -- <leader>ps.
+                -- selected repo. Change to the selection and enter its session.
                 confirm = function(picker, item)
                     picker:close()
-                    if item then vim.fn.chdir(item.file) end
+                    if item then
+                        vim.fn.chdir(item.file)
+                        require('config.sessions').enter(item.file)
+                    end
                 end,
             })
         end,

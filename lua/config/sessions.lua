@@ -1,6 +1,7 @@
 -- One mini.sessions session per git repo. This module only acts when
 -- `M.enter()` is called from a mapping: it never reads, writes, or changes
--- directory on its own.
+-- directory on its own. An explicit project directory can be passed when the
+-- current buffer is not in the selected project (the projects picker).
 
 local MiniSessions = require('mini.sessions')
 
@@ -21,8 +22,8 @@ local function unsaved_buffers()
   )
 end
 
-function M.enter()
-  local root = project_root()
+function M.enter(directory)
+  local root = directory and vim.fs.normalize(directory) or project_root()
   if root == nil then
     vim.notify('Not inside a git repository; nothing to load.', vim.log.levels.WARN)
     return
