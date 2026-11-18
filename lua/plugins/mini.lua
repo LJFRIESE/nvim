@@ -6,10 +6,9 @@ vim.pack.add({
     { src = 'https://github.com/echasnovski/mini.statusline' } })
 
 require('mini.misc').setup()
-require('mini.misc').setup_auto_root()
 
--- Session read/write is handled per git repo in config.sessions; mini.sessions'
--- own autoread would always pick the globally latest session instead.
+-- Sessions are entered only via <leader>ps (config.sessions); no autoread and
+-- no automatic cwd changes. autowrite keeps the current session up to date.
 require('mini.sessions').setup({ autoread = false, autowrite = true })
 
 require('mini.surround').setup({

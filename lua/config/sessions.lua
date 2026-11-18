@@ -1,99 +1,69 @@
--- One mini.sessions session per git repo. The session follows cwd changes, so
--- opening a file in another repo (via mini.misc's auto-root) or using :cd
--- switches to that repo's session.
+-- One mini.sessions session per git repo. This module only acts when
+-- `M.enter()` is called from a mapping: it never reads, writes, or changes
+-- directory on its own.
 
 local MiniSessions = require('mini.sessions')
 
 local M = {}
 
-local ready = false
-local switching = false
-
-local function repo_name()
-  local root = vim.fs.root(vim.fn.getcwd(), '.git')
-  if root == nil then return nil end
-  return vim.fs.basename(root)
+local function project_root()
+  -- Prefer the current buffer's repo so the mapping works even when the
+  -- working directory is somewhere else; fall back to cwd for unnamed buffers.
+  local name = vim.api.nvim_buf_get_name(0)
+  local root = name ~= '' and vim.fs.root(vim.fs.dirname(name), '.git') or nil
+  return root or vim.fs.root(vim.fn.getcwd(), '.git')
 end
 
-local function current_name()
-  local this_session = vim.fs.normalize(vim.v.this_session)
-  if this_session == '' then return nil end
-  return vim.fs.basename(this_session)
+local function unsaved_buffers()
+  return vim.tbl_filter(
+    function(buf) return vim.bo[buf].modified and vim.bo[buf].buflisted end,
+    vim.api.nvim_list_bufs()
+  )
 end
 
--- Mirrors mini.sessions' internal guard: only auto-read a session when Neovim
--- was opened without being asked to show something else.
-local function is_something_shown()
-  if vim.fn.argc() > 0 then return true end
-
-  local listed = vim.tbl_filter(function(buf) return vim.fn.buflisted(buf) == 1 end, vim.api.nvim_list_bufs())
-  if #listed > 1 then return true end
-  if vim.bo.filetype ~= '' then return true end
-
-  local n_lines = vim.api.nvim_buf_line_count(0)
-  if n_lines > 1 then return true end
-  local first_line = vim.api.nvim_buf_get_lines(0, 0, 1, true)[1]
-  if first_line and string.len(first_line) > 0 then return true end
-
-  return false
-end
-
-local function sync_session(startup)
-  if switching then return end
-
-  local name = repo_name()
-  if name == nil then
-    -- Outside a git repo: keep mini.sessions' default behaviour at startup
-    -- (local Session.vim if present, else latest written global session). On a
-    -- cwd change, leave the current session alone.
-    if startup then MiniSessions.read() end
+function M.enter()
+  local root = project_root()
+  if root == nil then
+    vim.notify('Not inside a git repository; nothing to load.', vim.log.levels.WARN)
     return
   end
 
-  if name == current_name() then return end
+  local name = vim.fs.basename(root)
 
-  -- Sourcing a session runs `cd`, which fires DirChanged again; the flag keeps
-  -- that from re-entering this function mid-switch.
-  switching = true
-  local ok, err = pcall(function()
-    if MiniSessions.detected[name] ~= nil then
-      -- read() autowrites the outgoing session, then loads the new one.
-      MiniSessions.read(name)
-    else
-      -- No session for this repo yet: save the outgoing one, then bind a new
-      -- one without wiping buffers.
-      if vim.v.this_session ~= '' then
-        MiniSessions.write(nil, { force = true, verbose = false })
-      end
-      MiniSessions.write(name, { verbose = false })
+  if vim.fs.basename(vim.v.this_session) == name then
+    vim.notify('Already in session ' .. name, vim.log.levels.INFO)
+    return
+  end
+
+  if MiniSessions.detected[name] == nil then
+    -- First visit: create the session from the project root so that reading
+    -- it later restores both the buffers and the directory.
+    vim.fn.chdir(root)
+    if vim.v.this_session ~= '' then
+      pcall(MiniSessions.write, nil, { force = true, verbose = false })
     end
-  end)
-  switching = false
+    local ok, err = pcall(MiniSessions.write, name, { verbose = false })
+    if ok then
+      vim.notify('Created session ' .. name, vim.log.levels.INFO)
+    else
+      vim.notify(err, vim.log.levels.ERROR)
+    end
+    return
+  end
 
-  if not ok then vim.notify(err, vim.log.levels.WARN) end
-end
+  local force = false
+  if #unsaved_buffers() > 0 then
+    local choice = vim.fn.confirm(
+      'Discard unsaved buffers and enter session ' .. name .. '?',
+      '&Yes\n&No',
+      2
+    )
+    if choice ~= 1 then return end
+    force = true
+  end
 
-function M.setup()
-  local group = vim.api.nvim_create_augroup('PerRepoSessions', {})
-
-  vim.api.nvim_create_autocmd('VimEnter', {
-    group = group,
-    nested = true,
-    once = true,
-    callback = function()
-      if not is_something_shown() then sync_session(true) end
-      ready = true
-    end,
-    desc = 'Read the session for the current git repo',
-  })
-
-  vim.api.nvim_create_autocmd('DirChanged', {
-    group = group,
-    callback = function()
-      if ready then sync_session(false) end
-    end,
-    desc = 'Switch session when the current git repo changes',
-  })
+  local ok, err = pcall(MiniSessions.read, name, { force = force })
+  if not ok then vim.notify(err, vim.log.levels.ERROR) end
 end
 
 return M

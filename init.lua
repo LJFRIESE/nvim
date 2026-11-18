@@ -57,7 +57,6 @@ require("config.settings")
 require("config.autocmds")
 require("config.marks")
 require("config.keymaps")
-require("config.sessions").setup()
 
 -- Experimental UI2 (0.12): avoids "Press ENTER", pager as buffer
 pcall(function() require('vim._core.ui2').enable() end)

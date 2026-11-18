@@ -58,9 +58,9 @@ local keys = {
         function()
             Snacks.picker.projects({
                 -- Snacks' default `load_session` calls mini.sessions.read() with
-                -- no name, which loads the latest session (usually the outgoing
-                -- one) instead of the selected repo. Just chdir and let
-                -- config.sessions' DirChanged handler restore the right one.
+                -- no name, which loads the latest session instead of the
+                -- selected repo. Just chdir; enter the project's session with
+                -- <leader>ps.
                 confirm = function(picker, item)
                     picker:close()
                     if item then vim.fn.chdir(item.file) end

@@ -95,6 +95,13 @@ vim.keymap.set('n', '<leader>bw', function()
     local cur = vim.api.nvim_get_option_value('wrap', {})
     vim.api.nvim_set_option_value('wrap', not cur, {})
 end, { desc = 'Toggle [w]rap' })
+
+-- Enter the mini.sessions session for the current project (git repo name).
+-- Nothing is read or chdir'd until this mapping runs.
+vim.keymap.set('n', '<leader>ps', function()
+    require('config.sessions').enter()
+end, { desc = '[P]roject [s]ession' })
+
 -- Make U opposite to u.
 vim.keymap.set('n', 'U', '<C-r>', { desc = 'Redo' })
 
@@ -116,6 +123,7 @@ wk.add({
     { '<leader>f', group = '[F]ind ...', icon = '' },
     { '<leader>g', group = '[G]it' },
     { '<leader>b', group = '[B]uffer' },
+    { '<leader>p', group = '[P]roject' },
     { '<leader>r', group = '[R]eplace' },
     { '<leader>o', group = 'Insert linebreak ...' },
 })
