@@ -96,6 +96,36 @@ vim.api.nvim_create_autocmd('LspAttach', {
 })
 
 
+-- Mixed line endings: a single LF-only line makes Neovim read a CRLF file as
+-- 'unix', so every remaining CR shows up as ^M. Strip the stray CRs and pick
+-- the format the majority of lines use, without dirtying the buffer.
+vim.api.nvim_create_autocmd('BufReadPost', {
+    group = vim.api.nvim_create_augroup('ljfriese/mixed_eol', {}),
+    desc = 'Normalise mixed line endings',
+    callback = function(args)
+        local buf = args.buf
+        if vim.bo[buf].binary or vim.bo[buf].buftype ~= '' then return end
+        local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+        if #lines == 0 then return end
+        local cr = 0
+        for _, l in ipairs(lines) do
+            if l:sub(-1) == '\r' then cr = cr + 1 end
+        end
+        if cr == 0 or cr == #lines then return end -- uniform, leave alone
+        local dos = cr * 2 > #lines
+        for i, l in ipairs(lines) do
+            lines[i] = (l:gsub('\r$', ''))
+        end
+        -- Keep the heal out of the undo tree so `u` cannot bring the ^M back.
+        local undolevels = vim.bo[buf].undolevels
+        vim.bo[buf].undolevels = -1
+        vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
+        vim.bo[buf].undolevels = undolevels
+        vim.bo[buf].fileformat = dos and 'dos' or 'unix'
+        vim.bo[buf].modified = false -- the ^M was never user intent
+    end,
+})
+
 --- Center when inserting
 vim.api.nvim_create_autocmd('InsertEnter', {
     group = vim.api.nvim_create_augroup('ljfriese/insert', {}),
